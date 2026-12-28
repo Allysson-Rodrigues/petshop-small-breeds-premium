@@ -101,16 +101,24 @@ function useDashboardResource<T>({
 
 	useEffect(() => {
 		if (!enabled) {
-			setLoading(false);
 			return;
 		}
 
-		void refresh();
+		let cancelled = false;
+		void Promise.resolve().then(async () => {
+			if (!cancelled) {
+				await refresh();
+			}
+		});
+
+		return () => {
+			cancelled = true;
+		};
 	}, [enabled, refresh, reloadKey]);
 
 	return {
 		data,
-		loading,
+		loading: enabled && loading,
 		refresh,
 		setData,
 	};
